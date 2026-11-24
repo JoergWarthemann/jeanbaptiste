@@ -1,5 +1,19 @@
 # Jean-baptiste library development
 
+## Transform conventions
+
+* The forward transform uses the kernel `exp(+j*2*pi*k*n/N)`, i.e. `X[k] = sum_n x[n] * exp(+j*2*pi*k*n/N)`. The backward
+  transform uses `exp(-j*2*pi*k*n/N)`. This is the convention of Mathematica's `Fourier` (`FourierParameters -> {0, 1}`).
+* FFTW, NumPy/SciPy and MATLAB use the opposite sign for their forward transform. Spectra of this library are the complex
+  conjugates of theirs (same magnitudes, negated phases).
+* The phase of a stationary sinusoid therefore decreases from frame to frame by `2*pi*k*hop/N`. Phase vocoder code
+  (see `inspect/src/PitchShifter.cpp`) has to use a negative expected phase advance.
+* Normalization is selected separately (`Normalization_No`, `Normalization_Division_By_Length`,
+  `Normalization_Square_Root`). Mathematica scales its forward transform by `1/sqrt(N)` by default, which corresponds to
+  `Normalization_Square_Root`.
+* The sign is defined by the twiddle factors of the radix kernels in `jean-baptiste-lib/include/core` (the imaginary part
+  of the twiddle multiplier is scaled by `DirectionFactor::value`) and documented in `jean-baptiste-lib/include/Options.hpp`.
+
 ## Next steps
 
 * [x] use native cmake

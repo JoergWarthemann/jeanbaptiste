@@ -2,8 +2,14 @@
 #define JB_OPTIONS_HPP_
 
 namespace jb::options {
-struct Direction_Forward {}; // Forward transform direction (analysis)
-struct Direction_Backward {}; // Backward transform direction (synthesis)
+// Transform direction conventions (DirectionFactor: forward = +1, backward = -1):
+//  - Forward (analysis):  X[k] = sum_n x[n] * exp(+j*2*pi*k*n/N)
+//  - Backward (synthesis): x[n] = sum_k X[k] * exp(-j*2*pi*k*n/N), scaled by the selected normalization.
+// This is the sign convention of Mathematica's Fourier (FourierParameters -> {0, 1}) and the conjugate of the
+// convention used by FFTW, NumPy and MATLAB. Consequently the phase of a stationary sinusoid decreases from frame to
+// frame, and the spectrum of a real signal is the complex conjugate of the one computed by those libraries.
+struct Direction_Forward {}; // Forward transform direction (analysis), kernel exp(+j...)
+struct Direction_Backward {}; // Backward transform direction (synthesis), kernel exp(-j...)
 struct Data_Complex {}; // Complex-valued data
 struct Data_Real {}; // Real-valued data
 struct Decimation_In_Frequency {}; // Decimation in frequency (DIF) FFT

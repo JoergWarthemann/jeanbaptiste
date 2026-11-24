@@ -120,8 +120,8 @@ public:
         data[groupNodeIdx + 2] = data[groupNodeIdx] - temp;
         data[groupNodeIdx] += temp;
 
-        // 2nd stage butterfly between sequent nodes (distance: 2) - multiplication with twiddle factor of -j
-        // results in a -90° rotation of the complex vector in the complex plane.
+        // 2nd stage butterfly between sequent nodes (distance: 2) - multiplication with twiddle factor of +j
+        // results in a +90° rotation of the complex vector in the complex plane.
         // Nodes 1 and 3.
         temp.real(-data[groupNodeIdx + 3].imag());
         temp.imag(data[groupNodeIdx + 3].real());
@@ -325,8 +325,8 @@ public:
         data[groupNodeIdx + 2] = data[groupNodeIdx] - temp;
         data[groupNodeIdx] += temp;
 
-        // 1st stage butterfly between sequent nodes (distance: 2) - multiplication with twiddle factor of -j
-        // results in a -90° rotation of the complex vector in the complex plane.
+        // 1st stage butterfly between sequent nodes (distance: 2) - multiplication with twiddle factor of +j
+        // results in a +90° rotation of the complex vector in the complex plane.
         // Nodes 1 and 3.
         temp = data[groupNodeIdx + 3];
         data[groupNodeIdx + 3].real(temp.imag() - data[groupNodeIdx + 1].imag());

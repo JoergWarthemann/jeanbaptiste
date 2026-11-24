@@ -132,7 +132,7 @@ public:
     {
         // 1st stage butterfly between sequent nodes - no need for twiddle factor multiplies, since twiddle factors
         // are 1 when N = 4.
-        // Multiplication with j results in a 90° rotation of the complex vector in the complex plane.
+        // Multiplication with +j results in a +90° rotation of the complex vector in the complex plane.
         // So we just need need 2 * (N = 4) = 8 complex additions.
 
         using ValueType = typename Complex::value_type;
@@ -192,7 +192,7 @@ public:
     {
         // 1st stage butterfly between sequent nodes - no need for twiddle factor multiplies, since twiddle factors
         // are 1 when N = 4.
-        // Multiplication with j results in a 90� rotation of the complex vector in the complex plane.
+        // Multiplication with -j results in a -90° rotation of the complex vector in the complex plane.
         // So we just need need 2 * (N = 4) = 8 complex additions.
 
         using ValueType = typename Complex::value_type;
@@ -367,7 +367,7 @@ public:
     {
         // 1st stage butterfly between sequent nodes - no need for twiddle factor multiplies, since twiddle factors
         // are 1 when N = 4.
-        // Multiplication with j results in a 90� rotation of the complex vector in the complex plane.
+        // Multiplication with +j results in a +90° rotation of the complex vector in the complex plane.
         // So we just need need 2 * (N = 4) = 8 complex additions.
 
         using ValueType = typename Complex::value_type;
@@ -427,7 +427,7 @@ public:
     {
         // 1st stage butterfly between sequent nodes - no need for twiddle factor multiplies, since twiddle factors
         // are 1 when N = 4.
-        // Multiplication with j results in a 90� rotation of the complex vector in the complex plane.
+        // Multiplication with -j results in a -90° rotation of the complex vector in the complex plane.
         // So we just need need 2 * (N = 4) = 8 complex additions.
 
         using ValueType = typename Complex::value_type;
