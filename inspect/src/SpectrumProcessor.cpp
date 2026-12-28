@@ -6,6 +6,7 @@
 
 #include "AlgorithmFactory.hpp"
 #include "Options.hpp"
+#include "spectrum/PitchShifter.hpp"
 
 namespace inspect {
 
@@ -39,6 +40,12 @@ using InverseFactory = jb::AlgorithmFactory<
     jb::options::Data_Real,
     jb::options::Window_After>;
 
+// Phase vocoder for frames of kFftSize samples which advance by kHopSize samples.
+using PitchShifterImpl = jb::spectrum::PitchShifter<
+    std::integral_constant<std::size_t, spectrum::kFftSize>,
+    std::integral_constant<std::size_t, spectrum::kHopSize>,
+    Complex>;
+
 } // namespace
 
 SpectrumProcessor::SpectrumProcessor()
@@ -60,7 +67,7 @@ void SpectrumProcessor::prepareToPlay(double, int)
         channel.overlapAdd.reset();
         channel.pending.fill(0.0);
         channel.ring.reset(spectrum::kFftSize);
-        channel.pitchShifter.prepare(spectrum::kFftSize, spectrum::kHopSize);
+        channel.pitchShifter = std::make_unique<PitchShifterImpl>();
     }
 
     // A sine of amplitude A at bin k gives |X[k]| = A / 2 * sum(w), and the sum of the sine window
@@ -128,7 +135,7 @@ bool SpectrumProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 void SpectrumProcessor::manipulateSpectrum(std::size_t channel, std::span<Complex, spectrum::kNumBins> bins) noexcept
 {
     static constexpr float kPitchShiftThreshold{1e-6f};
-    auto& shifter = mChannels[channel].pitchShifter;
+    auto& shifter = *mChannels[channel].pitchShifter;
     const float semitones = mPitchSemitones.load(std::memory_order_relaxed);
     if (std::abs(semitones) < kPitchShiftThreshold) {
         shifter.passThrough(bins);

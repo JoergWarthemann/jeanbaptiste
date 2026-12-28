@@ -2,7 +2,10 @@
 #define JB_BASIC_SINECOSINE_HPP_
 
 #include <boost/math/constants/constants.hpp>
+#include <cstdint>
 #include <type_traits>
+
+#include "Round.hpp"
 
 /**
  * std::decay returns the underlying type by removing reference and const.
@@ -42,12 +45,12 @@ constexpr std::decay_t<T> reduceRange(T x)
     // We reduce x into [-pi, pi], so c=2*pi and c=c1+c2. c1 has a good binary representation: the count of significant
     // digits generates little rounding error when consumed.
     constexpr auto c1{6.283203125L};
-    constexpr auto c2{-1.7817819752963e-5L};
-    // How many times is 2*pi in x?
-    int32_t floorInteger = static_cast<int32_t>(x * constants::one_div_two_pi<long double>());
+    constexpr auto c2{-1.7817820413523074713233440994232e-5L};
+    // How many times is 2*pi in x? Rounding to the nearest multiple leaves the remainder within [-pi, pi].
+    int32_t numPeriods = static_cast<int32_t>(tools::round(x * constants::one_div_two_pi<long double>()));
 
     // Return x within the reduced range.
-    return (x - floorInteger * c1) - floorInteger * c2;
+    return (x - numPeriods * c1) - numPeriods * c2;
 }
 } // namespace internal
 

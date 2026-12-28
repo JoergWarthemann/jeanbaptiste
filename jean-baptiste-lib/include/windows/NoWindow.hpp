@@ -1,6 +1,7 @@
 #ifndef JB_WINDOWS_NOWINDOW_HPP_
 #define JB_WINDOWS_NOWINDOW_HPP_
 
+#include "core/CoreConcepts.hpp"
 #include "tools/SubTask.hpp"
 
 namespace jb::windows {
@@ -11,8 +12,8 @@ namespace jb::windows {
  * \param Complex ... The complex type.
  */
 template <typename SampleCnt, typename Complex>
-    requires std::is_integral_v<typename SampleCnt::value_type> &&
-    std::is_floating_point_v<typename Complex::value_type>
+    requires core::IntegralConstant<SampleCnt> &&
+    core::ComplexLike<Complex>
 class NoWindow
     : public tools::SubTask<NoWindow<SampleCnt, Complex>, Complex> {
 public:

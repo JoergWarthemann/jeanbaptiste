@@ -3,13 +3,15 @@
 
 #include <span>
 
+#include "core/CoreConcepts.hpp"
+
 namespace jb {
 /**
  * Defines a unique interface for dynamic algorithms.
  * \tparam Complex Complex data type.
  */
 template <typename Complex>
-    requires std::is_floating_point_v<typename Complex::value_type>
+    requires core::ComplexLike<Complex>
 class IExecutableAlgorithm {
 public:
     virtual ~IExecutableAlgorithm() = default;

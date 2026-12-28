@@ -4,6 +4,7 @@
 #include <span>
 #include <type_traits>
 
+#include "core/CoreConcepts.hpp"
 #include "tools/SubTask.hpp"
 
 namespace jb::normalization {
@@ -14,8 +15,8 @@ namespace jb::normalization {
  * \tparam Complex ... Complex data type.
  */
 template <typename SampleCnt, typename Complex>
-    requires std::is_integral_v<typename SampleCnt::value_type> &&
-    std::is_floating_point_v<typename Complex::value_type>
+    requires core::IntegralConstant<SampleCnt> &&
+    core::ComplexLike<Complex>
 class NoNormalization
     : public tools::SubTask<NoNormalization<SampleCnt, Complex>, Complex> {
 public:

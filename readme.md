@@ -64,7 +64,8 @@
 * [x] add a knob for spectrum changes, shifting frequencies up or down
 * [ ] calculate kOverlapGain and mMagnitudeScale based on the window function (The gain is the reciprocal of the sum of the overlapping w²(n), because the window is applied twice (Window_Before and Window_After).)
 * [ ] add a knob to change the speed of a sound while keeping the frequencies
-* [ ] turn PitchShifter into a template, use reduceRange() in SineCosine instead of PitchShifter::wrapPhase()
+* [x] turn PitchShifter into a template, use reduceRange() in SineCosine instead of PitchShifter::wrapPhase
+* [x] uses templated PitchShifter
 
 ------------------------------------------------------------------------------------------------------------------------
 

@@ -20,6 +20,11 @@ set(JEAN_BAPTISTE_LIB_SOURCES
     include/normalization/DivisionByLengthNormalization.hpp
     include/normalization/NoNormalization.hpp
     include/normalization/SquareRootNormalization.hpp
+    include/spectrum/IPitchShifter.hpp
+    include/spectrum/PeakDetector.hpp
+    include/spectrum/PeakLocker.hpp
+    include/spectrum/PhaseAdvanceEstimator.hpp
+    include/spectrum/PitchShifter.hpp
     include/tools/Abs.hpp
     include/tools/BitReversalIndexSwapping.hpp
     include/tools/Ceil.hpp
@@ -71,6 +76,10 @@ add_executable(${LIBRARY_NAME}-googletest
     ${JEAN_BAPTISTE_LIB_SOURCES}
     testsrc/src/BitReversalTest.cpp
     testsrc/src/OverlapAddTest.cpp
+    testsrc/src/PeakDetectorTest.cpp
+    testsrc/src/PeakLockerTest.cpp
+    testsrc/src/PhaseAdvanceEstimatorTest.cpp
+    testsrc/src/PitchShifterTest.cpp
     testsrc/src/Radix2Test.cpp
     testsrc/src/Radix4Test.cpp
     testsrc/src/RadixSplit24Test.cpp

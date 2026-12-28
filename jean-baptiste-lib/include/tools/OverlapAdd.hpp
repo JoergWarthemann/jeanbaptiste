@@ -6,6 +6,8 @@
 #include <span>
 #include <type_traits>
 
+#include "core/CoreConcepts.hpp"
+
 namespace jb::tools {
 
 /**
@@ -48,9 +50,9 @@ namespace jb::tools {
  * \tparam Complex ... The complex data type of the frames, of which the real part is used.
  */
 template <typename FrameSize, typename HopSize, typename Complex>
-    requires std::is_integral_v<typename FrameSize::value_type> &&
-    std::is_integral_v<typename HopSize::value_type> &&
-    std::is_floating_point_v<typename Complex::value_type> &&
+    requires core::IntegralConstant<FrameSize> &&
+    core::IntegralConstant<HopSize> &&
+    core::ComplexLike<Complex> &&
     (HopSize::value > 0) && (HopSize::value <= FrameSize::value)
 class OverlapAdd {
 public:

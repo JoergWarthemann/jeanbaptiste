@@ -5,6 +5,7 @@
 #include <array>
 #include <span>
 
+#include "core/CoreConcepts.hpp"
 #include "tools/Abs.hpp"
 #include "tools/SubTask.hpp"
 #include "windows/ExecuteWindowOnComplexData.hpp"
@@ -12,8 +13,8 @@
 namespace jb::windows {
 
 template <typename SampleCnt, typename Complex>
-    requires std::is_integral_v<typename SampleCnt::value_type> &&
-    std::is_floating_point_v<typename Complex::value_type>
+    requires core::IntegralConstant<SampleCnt> &&
+    core::ComplexLike<Complex>
 class BartlettWindow
     : public tools::SubTask<BartlettWindow<SampleCnt, Complex>, Complex> {
 public:

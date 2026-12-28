@@ -4,6 +4,7 @@
 #include <span>
 #include <type_traits>
 
+#include "core/CoreConcepts.hpp"
 #include "tools/HeronSquareRoot.hpp"
 #include "tools/SubTask.hpp"
 
@@ -18,9 +19,9 @@ namespace jb::normalization {
  * \tparam Complex ... Complex data type.
  */
 template <typename SampleCnt, typename DenominatorShiftFactor, typename Complex>
-    requires std::is_integral_v<typename SampleCnt::value_type> &&
-    std::is_integral_v<typename DenominatorShiftFactor::value_type> &&
-    std::is_floating_point_v<typename Complex::value_type>
+    requires core::IntegralConstant<SampleCnt> &&
+    core::IntegralConstant<DenominatorShiftFactor> &&
+    core::ComplexLike<Complex>
 class SquareRootNormalization
     : public tools::SubTask<SquareRootNormalization<SampleCnt, DenominatorShiftFactor, Complex>, Complex> {
 public:

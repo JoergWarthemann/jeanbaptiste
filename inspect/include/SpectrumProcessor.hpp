@@ -13,8 +13,8 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 
 #include "IExecutableAlgorithm.hpp"
-#include "PitchShifter.hpp"
 #include "SpectrumQueue.hpp"
+#include "spectrum/IPitchShifter.hpp"
 #include "tools/OverlapAdd.hpp"
 #include "tools/RingBuffer.hpp"
 
@@ -90,9 +90,9 @@ protected:
     /**
      * Hook for changing the spectrum of one channel's frame. Runs once per channel on the audio thread,
      * so it must not allocate or lock.
-     * The default implementation shifts the pitch by setPitchShift() semitones with a phase vocoder (PitchShifter,
-     * one instance per channel). Content shifted beyond Nyquist is discarded. A shift of 0 leaves the spectrum
-     * untouched.
+     * The default implementation shifts the pitch by setPitchShift() semitones with a phase vocoder
+     * (jb::spectrum::PitchShifter, one instance per channel). Content shifted beyond Nyquist is discarded. A shift
+     * of 0 leaves the spectrum untouched.
      *
      * Only the non-redundant half is passed: bin k is at k * sampleRate / spectrum::kFftSize Hz and the scaling is
      * that of an unnormalized FFT of the windowed frame. The negative frequencies are implied by conjugate symmetry,
@@ -106,6 +106,9 @@ protected:
 private:
     static_assert(4 * spectrum::kHopSize == spectrum::kFftSize, "The phase vocoder requires 75 % overlap.");
 
+    using PitchShifter = jb::spectrum::IPitchShifter<std::integral_constant<std::size_t, spectrum::kFftSize>, Complex>;
+    static_assert(PitchShifter::kNumBins == spectrum::kNumBins);
+
     struct ChannelState {
         std::unique_ptr<jb::IExecutableAlgorithm<Complex>> forward;
         std::unique_ptr<jb::IExecutableAlgorithm<Complex>> inverse;
@@ -117,7 +120,7 @@ private:
             Complex>
             overlapAdd;
         std::array<double, spectrum::kHopSize> pending{};
-        PitchShifter pitchShifter;
+        std::unique_ptr<PitchShifter> pitchShifter;
     };
 
     void exchangeSamples(std::span<float> samples, std::span<const double> output, ChannelState& channel) noexcept;
