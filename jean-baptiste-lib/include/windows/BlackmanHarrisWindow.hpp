@@ -38,6 +38,14 @@ public:
         std::transform(data.begin(), data.end(), mWindowSamples.begin(), data.begin(), ExecuteWindowOnComplexData<Complex>());
     }
 
+    /**
+     * Gets the window samples w(0) ... w(SampleCnt - 1).
+     */
+    static constexpr std::span<const typename Complex::value_type, SampleCnt::value> samples() noexcept
+    {
+        return mWindowSamples;
+    }
+
 private:
     using ValueType = typename Complex::value_type;
 

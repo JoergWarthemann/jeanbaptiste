@@ -43,8 +43,10 @@ set(JEAN_BAPTISTE_LIB_SOURCES
     include/windows/FlatTopWindow.hpp
     include/windows/HammingWindow.hpp
     include/windows/NoWindow.hpp
+    include/windows/SelectedWindow.hpp
     include/windows/VonHannWindow.hpp
     include/windows/WelchWindow.hpp
+    include/windows/WindowGains.hpp
     )
 
 find_package(Boost COMPONENTS system REQUIRED)
@@ -90,6 +92,7 @@ add_executable(${LIBRARY_NAME}-googletest
     testsrc/src/RingBufferinsertRValuesTest.cpp
     testsrc/src/SinCosTest.cpp
     testsrc/src/WindowPlacementTest.cpp
+    testsrc/src/WindowGainsTest.cpp
     testsrc/src/WindowTest.cpp
 
     testsrc/include/AlgorithmFixture.hpp

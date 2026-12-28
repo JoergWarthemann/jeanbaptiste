@@ -25,9 +25,9 @@ namespace inspect {
  * with a real FFT (jean-baptiste-lib) and a sine window, the spectrum is handed to manipulateSpectrum(), transformed
  * back with an inverse FFT and overlap-added (jb::tools::OverlapAdd). The analysis window is applied by the forward transform, the synthesis
  * window by the inverse transform (jb::options::Window_Before / Window_After). The result replaces the audio in the
- * buffer independently per channel. Sine analysis and synthesis windows with 75 % overlap sum up to a gain of two,
- * which spectrum::kOverlapGain compensates. The input is then reconstructed perfectly as long as
- * manipulateSpectrum() leaves the spectrum untouched.
+ * buffer independently per channel. As the window is applied twice, the overlapping frames sum up to sum(w^2) at
+ * every position within a hop, which per-position gains calculated from the window undo. The input is then
+ * reconstructed perfectly as long as manipulateSpectrum() leaves the spectrum untouched.
  *
  * The output is delayed by spectrum::kFftSize samples, which is reported as latency.
  * processBlock never allocates or locks. The mean channel magnitudes are pushed to a lock-free queue for the GUI.
@@ -131,7 +131,6 @@ private:
     std::shared_ptr<spectrum::Queue> mQueue = std::make_shared<spectrum::Queue>();
     std::array<ChannelState, 2> mChannels;
     std::atomic<float> mPitchSemitones{0.0f};
-    double mMagnitudeScale{1.0}; // makes a full-scale sine read 1.0 at its bin
     spectrum::Frame mFrame;
     std::size_t mPendingPosition{0}; // the next pending sample to output for each channel
     std::size_t mSamplesSinceLastFrame{0};

@@ -1,6 +1,9 @@
 #ifndef JB_WINDOWS_NOWINDOW_HPP_
 #define JB_WINDOWS_NOWINDOW_HPP_
 
+#include <array>
+#include <span>
+
 #include "core/CoreConcepts.hpp"
 #include "tools/SubTask.hpp"
 
@@ -19,6 +22,21 @@ class NoWindow
 public:
     void operator()(std::span<Complex, SampleCnt::value> data) const
     {}
+
+    /**
+     * Gets the window samples w(0) ... w(SampleCnt - 1), which are all one.
+     */
+    static constexpr std::span<const typename Complex::value_type, SampleCnt::value> samples() noexcept
+    {
+        return kWindowSamples;
+    }
+
+private:
+    static constexpr auto kWindowSamples = [] {
+        std::array<typename Complex::value_type, SampleCnt::value> ones{};
+        ones.fill(1);
+        return ones;
+    }();
 };
 
 } // namespace jb::windows

@@ -23,15 +23,7 @@
 #include "normalization/DivisionByLengthNormalization.hpp"
 #include "normalization/NoNormalization.hpp"
 #include "normalization/SquareRootNormalization.hpp"
-#include "windows/BartlettWindow.hpp"
-#include "windows/BlackmanHarrisWindow.hpp"
-#include "windows/BlackmanWindow.hpp"
-#include "windows/CosineWindow.hpp"
-#include "windows/FlatTopWindow.hpp"
-#include "windows/HammingWindow.hpp"
-#include "windows/NoWindow.hpp"
-#include "windows/VonHannWindow.hpp"
-#include "windows/WelchWindow.hpp"
+#include "windows/SelectedWindow.hpp"
 
 namespace jb {
 
@@ -88,33 +80,7 @@ private:
     template <typename SampleCnt>
     static consteval auto getWindowValue() noexcept
     {
-        if constexpr (std::is_same_v<Window, options::Window_Bartlett>) {
-            return windows::BartlettWindow<SampleCnt, Complex>{};
-        }
-        else if constexpr (std::is_same_v<Window, options::Window_Blackman>) {
-            return windows::BlackmanWindow<SampleCnt, Complex>{};
-        }
-        else if constexpr (std::is_same_v<Window, options::Window_BlackmanHarris>) {
-            return windows::BlackmanHarrisWindow<SampleCnt, Complex>{};
-        }
-        else if constexpr (std::is_same_v<Window, options::Window_Cosine>) {
-            return windows::CosineWindow<SampleCnt, Complex>{};
-        }
-        else if constexpr (std::is_same_v<Window, options::Window_FlatTop>) {
-            return windows::FlatTopWindow<SampleCnt, Complex>{};
-        }
-        else if constexpr (std::is_same_v<Window, options::Window_Hamming>) {
-            return windows::HammingWindow<SampleCnt, Complex>{};
-        }
-        else if constexpr (std::is_same_v<Window, options::Window_vonHann>) {
-            return windows::VonHannWindow<SampleCnt, Complex>{};
-        }
-        else if constexpr (std::is_same_v<Window, options::Window_Welch>) {
-            return windows::WelchWindow<SampleCnt, Complex>{};
-        }
-        else {
-            return windows::NoWindow<SampleCnt, Complex>{};
-        }
+        return windows::SelectedWindow<Window, SampleCnt, Complex>{};
     }
 
     template <typename SampleCnt>

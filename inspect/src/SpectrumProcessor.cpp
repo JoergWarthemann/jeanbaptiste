@@ -2,11 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
+#include <functional>
 
 #include "AlgorithmFactory.hpp"
 #include "Options.hpp"
 #include "spectrum/PitchShifter.hpp"
+#include "windows/SelectedWindow.hpp"
+#include "windows/WindowGains.hpp"
 
 namespace inspect {
 
@@ -14,27 +16,39 @@ namespace {
 
 using Complex = std::complex<double>;
 
-// Real FFT, radix-2 DIT, forward, sine window applied to the input (analysis), no normalization.
+// The window of analysis and synthesis. The gains below are calculated from it, so it can be changed here alone.
+using WindowOption = jb::options::Window_Cosine;
+using Window = jb::windows::SelectedWindow<WindowOption, std::integral_constant<std::size_t, spectrum::kFftSize>, Complex>;
+
+// Analysis and synthesis both apply the window, so the overlap-added frames sum up to sum(w^2) at every position
+// within a hop instead of to 1. Multiplying the j-th sample of every hop by kOverlapGains[j] removes that factor.
+constexpr auto kOverlapGains =
+    jb::windows::overlapAddGains<Window, std::integral_constant<std::size_t, spectrum::kHopSize>>();
+
+// A sine of amplitude A at bin k gives |X[k]| = A / 2 * sum(w), so this makes a full-scale sine read 1.0 at its bin.
+constexpr double kMagnitudeScale = 2.0 / jb::windows::coherentSum<Window>();
+
+// Real FFT, radix-2 DIT, forward, window applied to the input (analysis), no normalization.
 using ForwardFactory = jb::AlgorithmFactory<
     spectrum::kFftStage, spectrum::kFftStage + 1,
     jb::options::Radix_2,
     jb::options::Decimation_In_Time,
     jb::options::Direction_Forward,
-    jb::options::Window_Cosine,
+    WindowOption,
     jb::options::Normalization_No,
     Complex,
     jb::options::Data_Real,
     jb::options::Window_Before>;
 
-// The matching inverse with the same sine window applied to the result (synthesis).
-// Division by the length makes forward + inverse an identity, and the sine windows reconstruct
-// the signal when overlap-added with 75 % overlap.
+// The matching inverse with the same window applied to the result (synthesis).
+// Division by the length makes forward + inverse an identity, and the windows reconstruct
+// the signal when overlap-added and scaled by kOverlapGains.
 using InverseFactory = jb::AlgorithmFactory<
     spectrum::kFftStage, spectrum::kFftStage + 1,
     jb::options::Radix_2,
     jb::options::Decimation_In_Time,
     jb::options::Direction_Backward,
-    jb::options::Window_Cosine,
+    WindowOption,
     jb::options::Normalization_Division_By_Length,
     Complex,
     jb::options::Data_Real,
@@ -69,10 +83,6 @@ void SpectrumProcessor::prepareToPlay(double, int)
         channel.ring.reset(spectrum::kFftSize);
         channel.pitchShifter = std::make_unique<PitchShifterImpl>();
     }
-
-    // A sine of amplitude A at bin k gives |X[k]| = A / 2 * sum(w), and the sum of the sine window
-    // w(n) = sin(pi * n / N) is cot(pi / (2 * N)).
-    mMagnitudeScale = 2.0 * std::tan(std::numbers::pi / (2.0 * spectrum::kFftSize));
 
     mPendingPosition = 0;
     mSamplesSinceLastFrame = 0;
@@ -186,11 +196,8 @@ void SpectrumProcessor::processSampleFrameAndSpectrum(int numChannels) noexcept
         channel.overlapAdd(
             std::span<const Complex, spectrum::kFftSize>(channel.fftData.data(), spectrum::kFftSize),
             channel.pending);
-        // Analysis and synthesis both apply the window, so the overlapping frames add up to sum(w^2) = N / (2 * H) = 2
-        // instead of 1. kOverlapGain removes that factor.
-        std::ranges::transform(channel.pending, channel.pending.begin(), [](double sample) {
-            return sample * spectrum::kOverlapGain;
-        });
+        // Undo the sum of the squared overlapping windows at every position within the hop.
+        std::ranges::transform(channel.pending, kOverlapGains, channel.pending.begin(), std::multiplies<>{});
     }
 
     mPendingPosition = 0;
@@ -203,7 +210,7 @@ void SpectrumProcessor::publishSpectrum(int numChannels) noexcept
         for (int channel = 0; channel < numChannels; ++channel) {
             magnitude += std::abs(mChannels[static_cast<std::size_t>(channel)].fftData[bin]);
         }
-        mFrame.magnitude[bin] = static_cast<float>(magnitude * mMagnitudeScale / numChannels);
+        mFrame.magnitude[bin] = static_cast<float>(magnitude * kMagnitudeScale / numChannels);
     }
 
     // DC and Nyquist have no mirrored counterpart, so they must not be doubled.
